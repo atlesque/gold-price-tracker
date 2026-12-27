@@ -1,11 +1,12 @@
 import './style.css';
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/cormorant-garamond/latin-400.css';
+import { initComparison, numberFormat } from './comparison';
 import type { PriceResult } from '../shared/quote';
 const el = (id: string) => document.getElementById(id)!;
-const numberFormat = new Intl.NumberFormat('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const copyButton = el('copy-price') as HTMLButtonElement;
 const quotePanel = el('quote-panel');
+const updateComparison = initComparison(el('change'), document.querySelector<HTMLElement>('.periods')!);
 let result: PriceResult | null = null;
 let refreshAt = 0, clockOffset = 0, timer: ReturnType<typeof setTimeout> | null = null, fetching = false;
 let copying = false, feedbackTimer: ReturnType<typeof setTimeout> | null = null;
@@ -37,6 +38,7 @@ void import('./scene').then(({ initGoldScene }) => initGoldScene(el('gold-scene'
 });
 function render(data: PriceResult) {
   result = data;
+  void updateComparison(data);
   resetCopyFeedback();
   copyButton.disabled = !data.quote;
   quotePanel.classList.toggle('has-price', !!data.quote);
