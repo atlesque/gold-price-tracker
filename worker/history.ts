@@ -36,7 +36,7 @@ export function parseHistory(data: unknown, asOf: string): PriceHistory {
   return { asOf, references };
 }
 
-async function fetchHistory(asOf: string) {
+export async function fetchHistory(asOf: string) {
   const signal = AbortSignal.timeout(9000);
   const response = await fetch(historyUrl, { signal, headers: { Accept: 'application/json' } });
   return parseHistory(JSON.parse(await boundedText(response, signal)), asOf);

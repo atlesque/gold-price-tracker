@@ -105,3 +105,32 @@ describe('price change display', () => {
     expect(priceChange(109055.33, 109055.33)).toEqual({ direction: 'flat', text: '0,00%  ·  €0,00' });
   });
 });
+
+describe('Pages history during independent Worker deployments', () => {
+  it('caches a direct lookup when the deployed Worker lacks getHistory', async () => {
+    const { onRequest } = await import('../functions/api/history');
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(now);
+    const cache = { match: vi.fn(), put: vi.fn().mockResolvedValue(undefined) };
+    const fetch = vi.fn(async () => Response.json(samples));
+    vi.stubGlobal('caches', { open: async () => cache });
+    vi.stubGlobal('fetch', fetch);
+    const context = {
+      request: new Request('https://gold.atlesque.dev/api/history'),
+      env: { GOLD_CACHE: { getByName: () => ({}) } },
+      waitUntil: vi.fn(),
+    } as unknown as Parameters<typeof onRequest>[0];
+    try {
+      const expected = parseHistory(samples, '2026-12-27');
+      const first = await onRequest(context);
+      expect(first.status).toBe(200);
+      expect(await first.json()).toEqual(expected);
+      cache.match.mockResolvedValueOnce(cache.put.mock.calls[0][1]);
+      expect(await (await onRequest(context)).json()).toEqual(expected);
+      expect(fetch).toHaveBeenCalledTimes(1);
+      fetch.mockRejectedValueOnce(new Error('offline'));
+      const unavailable = await onRequest(context);
+      expect(unavailable.status).toBe(503);
+      expect(await unavailable.json()).toBeNull();
+    } finally { nowSpy.mockRestore(); }
+  });
+});
