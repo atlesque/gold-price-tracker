@@ -55,9 +55,14 @@ Tests cover concurrent requests, demand-only expiration, fetch-completion TTL, p
 
 ## Current deployment
 
-Published and redesigned on 3 October 2026 at **https://atlesque-gold.pages.dev/**. The Pages Function and deployed cache Worker were verified together against the real upstreams. Desktop and mobile browser checks passed, including free drag rotation, keyboard rotation/reset, and reduced-motion animation stopping. The production build and 18 automated tests pass. The custom domain **gold.atlesque.dev** is attached; the last domain check reported `CNAME record not set`, so it awaits the DNS record below. The deployment OAuth credential does not have DNS read/edit permission.
+Pushes to `main` trigger two independent Cloudflare deployments for [gold.atlesque.dev](https://gold.atlesque.dev/).
 
-## Deployment
+- Pages builds the frontend and API routes for `atlesque-gold` using the root `wrangler.jsonc`.
+- Workers Builds runs `npm test` from the repository root and then `npm run deploy:worker` for `atlesque-gold-cache`. This script selects `worker/wrangler.jsonc`. Worker preview builds are disabled.
+
+Check both deployments after changes to the Durable Object interface. Pages can finish first, so keep the two versions compatible during rollout. Verify `/api/price` and `/api/history` on the production domain.
+
+## Manual deployment
 
 The account configuration is for Alexander’s existing Cloudflare account. Authenticate using `npx wrangler login` if needed.
 
