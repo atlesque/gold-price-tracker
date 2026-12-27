@@ -22,6 +22,14 @@
           <button id="copy-price" class="price-line" type="button" aria-label="Copy gold price in euros per kilogram" aria-describedby="quote-note" disabled><span class="euro" aria-hidden="true">€</span><span id="price">—</span></button>
           <div class="price-unit" aria-hidden="true">/ kg</div>
           <span id="copy-hint" class="copy-hint" aria-hidden="true">Copy price</span>
+          <div class="comparison">
+            <output id="change" aria-live="polite" aria-atomic="true">—</output>
+            <div class="periods" role="radiogroup" aria-label="Price comparison period">
+              <label title="Last week"><input class="sr-only" type="radio" name="period" value="week" aria-label="Last week" checked>1W</label>
+              <label title="Last month"><input class="sr-only" type="radio" name="period" value="month" aria-label="Last month">1M</label>
+              <label title="Last year"><input class="sr-only" type="radio" name="period" value="year" aria-label="Last year">1Y</label>
+            </div>
+          </div>
         </div>
         <p id="copy-status" class="sr-only" role="status"></p>
         <p id="loading-status" class="sr-only" role="status">Fetching gold price.</p>

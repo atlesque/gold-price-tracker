@@ -19,6 +19,12 @@ The reference-inspired cast shape has rounded corners and a softly beveled rim. 
 - Weekend closure uses Friday 17:00 to Sunday 18:00 **America/New_York**, including daylight saving. The daily 17:00–18:00 break is also respected. The market-status tooltip displays reopening in Brussels time. Provider-specific holidays and exceptional exchange closures are not modeled; these are indicative reference quotes, not an exchange execution feed.
 - A warm cache stays frozen while the market is closed. If the app has never fetched a quote, the first closed-market visitor bootstraps the last available quote **once**, then it stays frozen through reopening. A deployment without weekend visitors makes no fetch.
 
+## Price changes
+
+The **1W / 1M / 1Y** control compares the displayed price with a daily [GOLD.DE reference](https://www.gold.de/api/index.php?cur=e&em=g&zr=10j&stkl=kg&from=&to=&func=emk) in EUR/kg. The change is shown in percent of the reference and in euros per kilogram. Hover over the change to see the date and price used. Different providers and sampling times can affect small changes.
+
+The comparison goes back seven days, one calendar month or one calendar year from the Brussels date at quote refresh. Shorter months use their last day. Missing dates use the latest preceding observation up to six days earlier. The separate `/api/history` endpoint caches the three references per Brussels day in the same Durable Object. Switching periods needs no network request. A history failure leaves the live quote available.
+
 ## Verified sources
 
 1. **Argentor** — The supplied [product page](https://www.argentorshop.be/nl/goudstaaf-100-gram-good-delivery-umicore) exposes a public `/graphql` bullion feed. Its `metalPrices(currency: EUR, weight: KG, metal: GOLD, timeInterval: HOUR, nTimeBack: 1)` result nevertheless contains **EUR per troy ounce**. The page’s `updateLastPricesText()` converts with `1000 / 31.1034768`; this app follows that conversion. The retail product price is never used.

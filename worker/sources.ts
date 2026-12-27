@@ -29,7 +29,7 @@ export function parseArgentor(data: unknown, now: number): { price: number; sour
   // updateLastPricesText() explicitly converts by 1000 / 31.1034768.
   return { price: validPrice(latest.price * 1000 / TROY_OUNCE_GRAMS), sourceUpdatedAt: new Date(latest.timestamp * 1000).toISOString() };
 }
-async function boundedText(response: Response, signal: AbortSignal): Promise<string> {
+export async function boundedText(response: Response, signal: AbortSignal): Promise<string> {
   if (!response.ok || !response.body) throw new Error(`Source HTTP ${response.status}`);
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
